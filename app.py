@@ -32,8 +32,8 @@ WORK = 512  # long side used for cleanup, so kernel sizes mean the same for ever
 # Each experiment trained seeds 1, 2 and 3; averaging all three is more accurate than any one choice.
 MODELS = {name: [tf.keras.models.load_model(ROOT / folder / f"improved_seed{seed}" / "model.keras", compile=False)
                  for seed in (1, 2, 3)]
-          for name, folder in {ALL_28: "04_improved_cnn_ahcd_28letters",
-                               BASE_18: "03_improved_cnn_ahawp_18letters"}.items()}
+          for name, folder in {ALL_28: "04_paper_architecture_improvement_on_paper_dataset",
+                               BASE_18: "03_paper_architecture_improvement_on_our_dataset"}.items()}
 
 
 # ---------------------------------------------------------------- preprocessing

@@ -163,10 +163,10 @@ In-model augmentation: rotation 15 deg (AHAWP) / 10 deg (AHCD), translation 2 px
 
 ```
 .
-├── 01_paper_cnn_ahcd_28letters/                 # paper CNN on AHCD: notebook, weights, report
-├── 02_mlp_and_paper_cnn_ahawp_18letters/        # MLP baseline + paper CNN on AHAWP
-├── 03_improved_cnn_ahawp_18letters/             # optimizer search + improved CNN on AHAWP (3 seeds)
-├── 04_improved_cnn_ahcd_28letters/              # improved CNN vs paper CNN on AHCD (3 seeds)
+├── 01_original_paper_architecture_and_paper_dataset/  # paper CNN on AHCD: notebook, weights, report
+├── 02_paper_architecture_and_our_dataset/  # MLP baseline + paper CNN on AHAWP
+├── 03_paper_architecture_improvement_on_our_dataset/  # optimizer search + improved CNN on AHAWP (3 seeds)
+├── 04_paper_architecture_improvement_on_paper_dataset/  # improved CNN vs paper CNN on AHCD (3 seeds)
 ├── app.py                                       # Gradio demo (cleanup, inference, UI)
 ├── test_preprocess.py                           # self-check for the demo preprocessing
 ├── requirements_ui.txt                          # demo dependencies
@@ -205,8 +205,8 @@ The notebooks are written for Kaggle paths. Only the demo below runs locally as 
 
 | Choice | Weights | Model input |
 |---|---|---|
-| All 28 letters (AHCD), default | `04_improved_cnn_ahcd_28letters/improved_seed1..3/model.keras` | 32x32x1, white ink on black |
-| 18 base letters (AHAWP, our primary dataset) | `03_improved_cnn_ahawp_18letters/improved_seed1..3/model.keras` | 64x64x1, dark ink on white |
+| All 28 letters (AHCD), default | `04_paper_architecture_improvement_on_paper_dataset/improved_seed1..3/model.keras` | 32x32x1, white ink on black |
+| 18 base letters (AHAWP, our primary dataset) | `03_paper_architecture_improvement_on_our_dataset/improved_seed1..3/model.keras` | 64x64x1, dark ink on white |
 
 AHAWP groups letters that differ only by their dots, so it has 18 classes. Uploads and drawings are first cleaned (background and frame removal, automatic inversion, hollow-letter filling, stroke width normalisation), then laid out like the training data of the chosen model. The 28-letter choice also scores the letter at four sizes, because AHCD letter size varies. The page shows the resulting model input and class scores (not calibrated confidence).
 
