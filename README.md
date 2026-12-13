@@ -6,7 +6,7 @@ TensorFlow/Keras reimplementation of **Wagaa, Kallel & Mellouli (2022), "Improve
 - Paper DOI: https://doi.org/10.1155/2022/9965426
 - Paper dataset (AHCD, 28 classes): https://data.mendeley.com/datasets/2h76672znt/1 is **not** AHCD. AHCD is the Arabic Handwritten Characters Dataset (16,800 images, 28 classes, 60 participants) used by the paper. Download it from its public source (Kaggle: `mloey1/ahcd1`) and attach it to the Kaggle notebook.
 - Our dataset (AHAWP, isolated alphabets): https://data.mendeley.com/datasets/2h76672znt/1 (DOI 10.17632/2h76672znt.1, licence CC BY-NC 3.0)
-- Repository: https://github.com/mallakhanyy/Deep_Learning_Project
+
 
 > Team: **College Team**. Course: Deep Learning. Report: `Final_Report_Arabic_Handwriting_CNN.pdf`. Slides: `Arabic_Handwriting_CNN_Presentation.pptx`.
 
