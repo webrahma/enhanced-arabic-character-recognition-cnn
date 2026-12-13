@@ -45,8 +45,8 @@ The improved CNN is **+1.23 pp above the paper's Adam result** and +5.3 pp above
 | Model | Seeds | Val acc | Test acc | Note |
 |---|---|---|---|---|
 | Baseline MLP | 1 | 86.93% | 88.87% | macro F1 0.8881 |
-| Paper CNN (file 2, seed 42) | 1 | 86.30% | 84.62% | macro F1 0.8467 |
-| Paper CNN (file 3) | 3 | 84.98% | 83.72% | std 0.75 pp |
+| Paper CNN (folder 02, seed 42) | 1 | 86.30% | 84.62% | macro F1 0.8467 |
+| Paper CNN (folder 03) | 3 | 84.98% | 83.72% | std 0.75 pp |
 | **Improved CNN (ours)** | 3 | 98.09% | **98.03%** | std 0.06 pp |
 
 Optimizer selection for the improved CNN was done on **validation only**: Adam 97.74% vs Nadam 98.33% (seed 42), so Nadam was chosen.
@@ -56,7 +56,7 @@ Optimizer selection for the improved CNN was done on **validation only**: Adam 9
 - The **MLP (88.87%)** and the **paper CNN (83.72% mean)** do **not** reach 90% on AHAWP. The real numbers are reported as they are.
 - Our reproduction of the paper CNN on AHCD (92.62%) is about 4 pp below the paper (96.66%). Likely cause (not proven): the paper does not specify dense-layer widths, so 128/64 were assumed.
 - The split is **image-level and stratified, not writer-independent**. Handwriting from the same writer can appear in train and test, so the numbers do not measure generalisation to unseen writers.
-- Some earlier test results were seen during development; the official AHCD test set was read once in file 1 and once in file 4.
+- Some earlier test results were seen during development; the official AHCD test set was read once in folder 01 and once in folder 04.
 - AHAWP is reduced to the **18 `_regular` letter classes** (14,740 images). This is not a full 28-letter classifier.
 - Retrained runs are new experiments; their numbers differ slightly from earlier runs and each run's real numbers are recorded separately.
 
@@ -163,23 +163,17 @@ In-model augmentation: rotation 15 deg (AHAWP) / 10 deg (AHCD), translation 2 px
 
 ```
 .
-├── 1_paper_cnn_ahcd_train.ipynb               # File 1: paper CNN on AHCD
-├── 2_paper_cnn_and_mlp_ahawp_train.ipynb      # File 2: paper CNN + MLP baseline on AHAWP
-├── 3_improved_cnn_ahawp_train.ipynb           # File 3: optimizer search + improved CNN on AHAWP (3 seeds)
-├── 4_improved_cnn_ahcd_train.ipynb            # File 4: improved CNN vs paper CNN on AHCD (3 seeds)
-├── *_standalone.ipynb                         # Archive versions (show saved results, no retraining)
-├── main.py                                    # Single-script version
-├── app.py                                     # Gradio demo
-├── requirements.txt
-├── results/                                   # curves.png, confusion.png, summaries, reports
-├── Evidence_*.txt                             # Raw training / test logs
-├── preprocessing_comparison.png
-├── original_crop_comparison.png
-├── Final_Report_Arabic_Handwriting_CNN.pdf
-└── Arabic_Handwriting_CNN_Presentation.pptx
+├── 01_paper_cnn_ahcd_28letters/                 # paper CNN on AHCD: notebook, weights, report
+├── 02_mlp_and_paper_cnn_ahawp_18letters/        # MLP baseline + paper CNN on AHAWP
+├── 03_improved_cnn_ahawp_18letters/             # optimizer search + improved CNN on AHAWP (3 seeds)
+├── 04_improved_cnn_ahcd_28letters/              # improved CNN vs paper CNN on AHCD (3 seeds)
+├── app.py                                       # Gradio demo (cleanup, inference, UI)
+├── test_preprocess.py                           # self-check for the demo preprocessing
+├── requirements_ui.txt                          # demo dependencies
+└── Final report (PDF), slides (PPTX), block diagram (JPEG)
 ```
 
-Each `*_train.ipynb` is **standalone**: it contains all imports, functions and model definitions and trains and tests itself from scratch. No `common.py`.
+Each notebook is **standalone**: it contains all imports, functions and model definitions and trains and tests itself from scratch. The report and slides were written before the folders were renamed and may refer to them as files 1 to 4.
 
 ---
 
@@ -187,8 +181,8 @@ Each `*_train.ipynb` is **standalone**: it contains all imports, functions and m
 
 1. Create a Kaggle notebook with a GPU.
 2. Add the dataset(s) as input:
-   - AHAWP isolated alphabets (`isolated_alphabets_per_alphabet`) for files 2 and 3.
-   - AHCD for files 1 and 4.
+   - AHAWP isolated alphabets (`isolated_alphabets_per_alphabet`) for folders 02 and 03.
+   - AHCD for folders 01 and 04.
 3. Upload one notebook (Kaggle's upload box takes one file at a time) and run all cells in order.
 4. Read the `FINAL TABLE` printed at the end.
 5. Run the last (zip) cell to package the weights, curves and reports (for example `file4_package.zip`).
@@ -201,41 +195,43 @@ Tested environment: TensorFlow 2.21, 2 GPUs.
 
 ### Local run
 
-```bash
-pip install -r requirements.txt
-python main.py            # trains the models and writes results/
-python app.py             # Gradio demo
-```
+The notebooks are written for Kaggle paths. Only the demo below runs locally as is.
 
 ---
 
 ## 9. Demo (Gradio)
 
-`app.py` loads the improved CNN (`improved_cnn.keras`, seed 1 chosen **beforehand**, not by test accuracy) and applies the same preprocessing (crop, resize, 64x64). It displays class scores, not calibrated confidence. The trained `.keras` weights from file 3 must be present.
+`app.py` offers two models, chosen at the top of the page. Each averages the three seeds (1, 2, 3) of its experiment.
 
-```bash
-python app.py
-```
+| Choice | Weights | Model input |
+|---|---|---|
+| All 28 letters (AHCD), default | `04_improved_cnn_ahcd_28letters/improved_seed1..3/model.keras` | 32x32x1, white ink on black |
+| 18 base letters (AHAWP, our primary dataset) | `03_improved_cnn_ahawp_18letters/improved_seed1..3/model.keras` | 64x64x1, dark ink on white |
+
+AHAWP groups letters that differ only by their dots, so it has 18 classes. Uploads and drawings are first cleaned (background and frame removal, automatic inversion, hollow-letter filling, stroke width normalisation), then laid out like the training data of the chosen model. The 28-letter choice also scores the letter at four sizes, because AHCD letter size varies. The page shows the resulting model input and class scores (not calibrated confidence).
+
+The accuracies in section 2 are for the raw datasets. AHCD test images passed through the demo preprocessing as if they were uploads give 95.1% (94.8% with seed 1 alone). The demo letter sizes and stroke width were tuned earlier on a third of those test images, so this is a demo check, not an unbiased test result.
 
 ## Run the Demo (Gradio UI)
 
-The demo classifies a single handwritten Arabic letter (18 classes) using the
-Improved CNN, seed 1 (`3/improved_cnn.keras`). It runs on CPU; no GPU is needed.
-
-### 1. Create and activate a virtual environment
+The demo runs on CPU; no GPU is needed.
 
 ```bash
 cd Deep_Learning_Project
-python3 -m venv venv
+python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements_ui.txt
+python app.py                   # then open http://127.0.0.1:7860
+python test_preprocess.py       # self-check
+```
 
 ---
 
 ## 10. Limitations
 
 - Image-level split: results do not prove generalisation to unseen writers.
-- 18 letters only; not a full 28-letter classifier.
-- Our paper-CNN reproduction on AHCD is below the paper; the claim of beating the paper is supported by the improved CNN's mean over 3 seeds, with the caveats above (selection on validation, same official test seen in files 1 and 4).
+- The AHAWP models know 18 letter groups only. The demo reads isolated letters only.
+- Our paper-CNN reproduction on AHCD is below the paper; the claim of beating the paper is supported by the improved CNN's mean over 3 seeds, with the caveats above (selection on validation, same official test seen in folders 01 and 04).
 - The MLP and the paper CNN do not reach 90% on AHAWP.
 
 ---
