@@ -20,7 +20,7 @@ CONFIGS = {
     "paper": dict(rot=10, shift=1, zoom=0.0, opt="nadam", batch=16),     # Wagaa et al. best
     "strong": dict(rot=10, shift=2, zoom=0.10, opt="nadam", batch=32),
 }
-OUT = Path(__file__).parent / "augmented"
+OUT = Path(__file__).parent / "improved_2"
 
 
 def load_ahcd(zip_path):
