@@ -22,9 +22,9 @@ GLYPHS = dict(zip(NAMES, "ابتثجحخدذرزسشصضطظعغفقكلمنهو
 AHCD_SIZES = (17, 12, 14, 20)  # long side in pixels; the first one is shown in the preview
 WORK = 512  # long side used for cleanup, so kernel sizes mean the same for every upload
 
-# Five seeds of the folder 04 improved CNN (train_augmented.py); their probabilities are averaged.
+# Five seeds of the folder 04 improved CNN (train_improved_2.py); their probabilities are averaged.
 MODELS = [tf.keras.models.load_model(
-    ROOT / "04_paper_architecture_improvement_on_paper_dataset" / "augmented" / f"final_paper_seed{seed}" / "model.keras",
+    ROOT / "04_paper_architecture_improvement_on_paper_dataset" / "improved_2" / f"final_paper_seed{seed}" / "model.keras",
     compile=False) for seed in range(1, 6)]
 
 

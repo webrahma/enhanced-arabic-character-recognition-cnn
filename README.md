@@ -27,7 +27,7 @@ The task is isolated letter classification, not OCR of words or sentences.
 
 ## 2. Final results
 
-All numbers are real outputs of the notebooks and of `train_augmented.py`. The multi-seed rows are the **mean over seeds**. No seed was chosen using the test set, and no model was tuned on test errors. The test split was read once per model.
+All numbers are real outputs of the notebooks and of `train_improved_2.py`. The multi-seed rows are the **mean over seeds**. No seed was chosen using the test set, and no model was tuned on test errors. The test split was read once per model.
 
 ### 2.1 AHCD (paper's dataset, 28 classes, official test = 3,360)
 
@@ -37,7 +37,7 @@ All numbers are real outputs of the notebooks and of `train_augmented.py`. The m
 | Paper (published, best) | - | - | 98.48% | - | rotation + shift augmentation |
 | Paper CNN (our reimplementation) | 3 | 91.68% | 92.62% | 0.38 pp | no augmentation |
 | Improved CNN, first run (folder 04 notebook) | 3 | 97.69% | 97.89% | 0.21 pp | 85% of the training set |
-| **Improved CNN, augmented (final)** | 5 | 98.26% (1 seed) | **98.50%** | 0.09 pp | seeds: 98.51 / 98.60 / 98.51 / 98.33 / 98.54 |
+| **Improved CNN 2 (final)** | 5 | 98.26% (1 seed) | **98.50%** | 0.09 pp | seeds: 98.51 / 98.60 / 98.51 / 98.33 / 98.54 |
 | **Ensemble of the 5 final models** | 5 | - | **98.63%** | - | used by the demo |
 
 The final models keep the improved CNN architecture and change the training: rotation 10 deg and shift 1 px without zoom, Nadam, batch 16, 60 epochs with a cosine learning-rate schedule, all 13,440 training images. The settings were chosen on validation among three runs (97.67% first settings, 98.02% stronger augmentation, **98.26%** selected).
@@ -60,7 +60,7 @@ Optimizer selection for the improved CNN on AHAWP was done on **validation only*
 - The **MLP (88.87%)** and the **paper CNN (83.72% mean)** do **not** reach 90% on AHAWP. The real numbers are reported as they are.
 - Our reproduction of the paper CNN on AHCD (92.62%) is about 4 pp below the paper's no-augmentation result (96.66%). Likely cause (not proven): the paper does not specify dense-layer widths, so 128/64 were assumed.
 - The split is **image-level and stratified, not writer-independent**. Handwriting from the same writer can appear in train and test, so the numbers do not measure generalisation to unseen writers.
-- Some earlier test results were seen during development; the official AHCD test set was read in folder 01, in folder 04 and again for the final augmented models, so it is not an untouched test set.
+- Some earlier test results were seen during development; the official AHCD test set was read in folder 01, in folder 04 and again for the final Improved CNN 2 models, so it is not an untouched test set.
 - AHAWP is reduced to the **18 `_regular` letter classes** (14,740 images). This is not a full 28-letter classifier.
 - Retrained runs are new experiments; their numbers differ slightly from earlier runs and each run's real numbers are recorded separately.
 
@@ -177,7 +177,7 @@ In-model augmentation: rotation 15 deg (AHAWP) / 10 deg (AHCD), translation 2 px
 └── Final report (PDF), slides (PPTX), block diagram (JPEG)
 ```
 
-The final AHCD models are reproduced with `train_augmented.py` (or the notebook `5_augmented_cnn_ahcd_train.ipynb`) in folder 04, see section 8. Each notebook is **standalone**: it contains all imports, functions and model definitions and trains and tests itself from scratch. The report and slides were written before the folders were renamed and may refer to them as files 1 to 4.
+The final AHCD models are reproduced with `train_improved_2.py` (or the notebook `5_improved_2_cnn_ahcd_train.ipynb`) in folder 04, see section 8. Each notebook is **standalone**: it contains all imports, functions and model definitions and trains and tests itself from scratch. The report and slides were written before the folders were renamed and may refer to them as files 1 to 4.
 
 ---
 
@@ -203,17 +203,17 @@ The notebooks are written for Kaggle paths. The final AHCD models train locally 
 
 ```bash
 cd 04_paper_architecture_improvement_on_paper_dataset
-python train_augmented.py final --config paper --seed 1 --data <CSV zip>   # repeat for seeds 2..5
-python train_augmented.py report --config paper                            # writes augmented/summary.json
+python train_improved_2.py final --config paper --seed 1 --data <CSV zip>   # repeat for seeds 2..5
+python train_improved_2.py report --config paper                            # writes improved_2/summary.json
 ```
 
 ---
 
 ## 9. Demo (Gradio)
 
-`app.py` reads the 28 Arabic letters. It averages five seeds of the folder 04 improved CNN trained with `04_paper_architecture_improvement_on_paper_dataset/train_augmented.py` (rotation 10 deg, shift 1 px, Nadam, batch 16, cosine learning rate, all 13,440 training images). Weights: `04_paper_architecture_improvement_on_paper_dataset/augmented/final_paper_seed1..5/model.keras`.
+`app.py` reads the 28 Arabic letters. It averages five seeds of the folder 04 improved CNN trained with `04_paper_architecture_improvement_on_paper_dataset/train_improved_2.py` (rotation 10 deg, shift 1 px, Nadam, batch 16, cosine learning rate, all 13,440 training images). Weights: `04_paper_architecture_improvement_on_paper_dataset/improved_2/final_paper_seed1..5/model.keras`.
 
-On the raw AHCD test set these models reach 98.50% on average and 98.63% as an ensemble (`augmented/summary.json`).
+On the raw AHCD test set these models reach 98.50% on average and 98.63% as an ensemble (`improved_2/summary.json`).
 
 Uploads and drawings are first cleaned (background and frame removal, automatic inversion, hollow-letter filling, stroke width normalisation), then placed in the 32x32 AHCD layout, white ink on black, at four sizes because AHCD letter size varies. The page shows the resulting model input and class scores (not calibrated confidence).
 
