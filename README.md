@@ -177,7 +177,7 @@ In-model augmentation: rotation 15 deg (AHAWP) / 10 deg (AHCD), translation 2 px
 └── Final report (PDF), slides (PPTX), block diagram (JPEG)
 ```
 
-The final AHCD models are reproduced with `train_improved_2.py` in folder 04, see section 8. Each notebook is **standalone**: it contains all imports, functions and model definitions and trains and tests itself from scratch. The report and slides were written before the folders were renamed and may refer to them as files 1 to 4.
+The final AHCD models are reproduced with `train_improved_2.py` (or the notebook `5_improved_2_cnn_ahcd_train.ipynb`) in folder 04, see section 8. Each notebook is **standalone**: it contains all imports, functions and model definitions and trains and tests itself from scratch. The report and slides were written before the folders were renamed and may refer to them as files 1 to 4.
 
 ---
 
