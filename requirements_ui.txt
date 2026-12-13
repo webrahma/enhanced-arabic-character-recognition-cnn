@@ -1,0 +1,4 @@
+tensorflow>=2.16
+gradio>=6.0
+numpy
+opencv-python-headless
